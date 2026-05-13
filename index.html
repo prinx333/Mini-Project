@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Fake Website Detector</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Segoe UI, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: #fff;
+            width: 100%;
+            max-width: 420px;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .3);
+            animation: slideUp .8s ease;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2c5364;
+        }
+        
+        .subtitle {
+            text-align: center;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 20px;
+        }
+        
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 12px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #2193b0, #6dd5ed);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: .3s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, .25);
+        }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, #ff9800, #ff5722);
+        }
+        
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            animation: fadeIn .5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+            to {
+                opacity: 1
+            }
+        }
+        
+        .safe {
+            background: #e8f5e9;
+            color: #2e7d32
+        }
+        
+        .suspicious {
+            background: #fff3e0;
+            color: #ef6c00
+        }
+        
+        .fake {
+            background: #ffebee;
+            color: #c62828
+        }
+        
+        footer {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+        }
+        
+        @media(max-width:480px) {
+            h1 {
+                font-size: 22px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Smart Fake Website Detector</h1>
+        <div class="subtitle">How can I help you, gentlemen or pretty women? 😊</div>
+
+        <input type="text" id="url" placeholder="Enter website URL">
+
+        <select id="category">
+        <option value="">Select Website Category</option>
+        <option value="banking">Banking</option>
+        <option value="shopping">Shopping</option>
+        <option value="social">Social Media</option>
+        <option value="education">Education</option>
+    </select>
+
+        <button onclick="detectWebsite()">🔍 Analyze Website</button>
+        <button class="refresh-btn" onclick="refreshPage()">🔄 Refresh</button>
+
+        <div id="output"></div>
+
+        <footer>Made by Section F (31, 39)</footer>
+    </div>
+
+    <script>
+        function detectWebsite() {
+            let url = document.getElementById("url").value.toLowerCase();
+            let category = document.getElementById("category").value;
+            let risk = 0;
+            let reasons = [];
+
+            if (!url || !category) {
+                alert("Please enter URL and select category");
+                return;
+            }
+
+            if (!url.startsWith("https://")) {
+                risk += 3;
+                reasons.push("Website does not use HTTPS");
+            }
+
+            if (/\.(xyz|tk|click|top|info|site)$/i.test(url)) {
+                risk += 4;
+                reasons.push("Suspicious domain extension detected");
+            }
+
+            const phishingWords = ["verify", "secure", "update", "login", "free", "alert"];
+            phishingWords.forEach(word => {
+                if (url.includes(word)) {
+                    risk += 2;
+                    reasons.push("Phishing keyword detected: " + word);
+                }
+            });
+
+            const brands = ["paypal", "amazon", "google", "facebook", "bank"];
+            brands.forEach(brand => {
+                if (url.includes(brand) &&
+                    !url.startsWith("https://" + brand + ".") &&
+                    !url.startsWith("https://www." + brand + ".")) {
+                    risk += 3;
+                    reasons.push("Possible fake use of brand name: " + brand);
+                }
+            });
+
+            if ((url.match(/-/g) || []).length >= 3) {
+                risk += 2;
+                reasons.push("Too many hyphens in URL");
+            }
+
+            if (/\d+\.\d+\.\d+\.\d+/.test(url)) {
+                risk += 5;
+                reasons.push("IP address used instead of domain name");
+            }
+
+            if (url.length > 70) {
+                risk += 1;
+                reasons.push("URL is unusually long");
+            }
+
+            let status = "",
+                className = "";
+            if (risk <= 2) {
+                status = "SAFE WEBSITE";
+                className = "safe";
+            } else if (risk <= 6) {
+                status = "SUSPICIOUS WEBSITE";
+                className = "suspicious";
+            } else {
+                status = "FAKE / PHISHING WEBSITE";
+                className = "fake";
+            }
+
+            document.getElementById("output").innerHTML = `
+        <div class="result ${className}">
+            <strong>${status}</strong><br><br>
+            <strong>Risk Score:</strong> ${risk}
+            <ul>${reasons.map(r=>`<li>${r}</li>`).join("")}</ul>
+        </div>`;
+}
+
+function refreshPage(){
+    document.getElementById("url").value="";
+    document.getElementById("category").value="";
+    document.getElementById("output").innerHTML="";
+}
+    </script>
+
+</body>
+
+</html>
